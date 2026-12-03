@@ -21,6 +21,39 @@ var DEFAULTS = {
 };
 var cfg = Object.assign({}, DEFAULTS);
 var currentSeed = 9043158;
+var worldParams = new URLSearchParams(location.search);
+var activeWorldId = worldParams.get('world') || ('world-' + Date.now());
+var activeWorldName = 'My World';
+var savedWorldsKey = 'browsercraft.savedWorlds.v1';
+try {
+  var existingWorlds = JSON.parse(localStorage.getItem(savedWorldsKey) || '[]');
+  var openingWorld = existingWorlds.find(function(w){ return w.id === activeWorldId; });
+  if (openingWorld) {
+    activeWorldName = openingWorld.name || 'My World';
+    if (openingWorld.cfg) Object.assign(cfg, openingWorld.cfg);
+    if (Number.isFinite(Number(openingWorld.seed))) currentSeed = Number(openingWorld.seed);
+  }
+} catch (e) { console.warn('Could not load local BrowserCraft worlds.', e); }
+
+function saveActiveWorld() {
+  var nameInput = document.getElementById('world-name');
+  var cleanName = (nameInput && nameInput.value.trim()) || activeWorldName || 'My World';
+  activeWorldName = cleanName.slice(0, 32);
+  var worlds = [];
+  try { worlds = JSON.parse(localStorage.getItem(savedWorldsKey) || '[]'); } catch (e) {}
+  var world = {id:activeWorldId, name:activeWorldName, seed:currentSeed, cfg:Object.assign({},cfg), updatedAt:Date.now()};
+  var index = worlds.findIndex(function(w){ return w.id === activeWorldId; });
+  if (index >= 0) worlds[index] = world; else worlds.unshift(world);
+  try {
+    localStorage.setItem(savedWorldsKey, JSON.stringify(worlds));
+    var status = document.getElementById('world-save-status');
+    if (status) status.textContent = 'SAVED ON THIS DEVICE';
+    return true;
+  } catch (e) {
+    alert('Could not save this world. Browser storage may be full or unavailable.');
+    return false;
+  }
+}
 
 /* =====================================================
    HELPERS
@@ -1290,7 +1323,27 @@ sbtog.addEventListener('click',function(){
 /* =====================================================
    INIT
 ===================================================== */
+
+// Restore saved world settings into the generator controls.
+var controlMap = {
+ 's-water':'waterLvl','s-maxh':'maxHeight','s-scale':'scale','s-oct':'oct','s-lac':'lac',
+ 's-gain':'gain','s-dscale':'dscale','s-dmix':'dmix','s-rscale':'rscale','s-rmix':'rmix',
+ 's-basemix':'basemix','s-exp':'exp','s-snow':'snowPct','s-treeline':'treeline',
+ 's-pineline':'pineline','s-sand':'sandPct','s-tspacing':'tSpacing','s-sparsedens':'sparseDens',
+ 's-cloudh':'cloudH','s-cloudspeed':'cloudSpeed','s-cloudamt':'cloudAmt','s-cloudsize':'cloudSize',
+ 's-cloudopa':'cloudOpa','s-tod':'tod','t-oak':'treeOak','t-pine':'treePine',
+ 't-autumn':'treeAutumn','t-mystic':'treeMystic','t-golden':'treeGolden','t-tropical':'treeTropical'
+};
+Object.keys(controlMap).forEach(function(id){
+  var el=$e(id); if(el && cfg[controlMap[id]] !== undefined) el.value=cfg[controlMap[id]];
+});
+document.querySelectorAll('.sz-badge').forEach(function(b){ b.classList.toggle('active',parseInt(b.dataset.idx)===cfg.chunkIdx); });
+document.querySelectorAll('.pill').forEach(function(p){ p.classList.toggle('active',p.dataset.type===cfg.noiseType); });
+$e('cb-water').checked=cfg.showWater; $e('cb-wireframe').checked=cfg.wireframe; $e('cb-autorotate').checked=cfg.autoRotate;
+$e('world-name').value=activeWorldName;
 $e('s-seed').value=currentSeed;
+$e('btn-save-world').addEventListener('click',saveActiveWorld);
+$e('btn-back-worlds').addEventListener('click',function(){ location.href='../singleplayer.html'; });
 updateZoneVis();
 onResize(); // sets sky canvas size + draws sky
 applyTOD();
