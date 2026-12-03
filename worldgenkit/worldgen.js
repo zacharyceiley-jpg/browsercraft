@@ -20,7 +20,7 @@ var DEFAULTS = {
   tod:12,
 };
 var cfg = Object.assign({}, DEFAULTS);
-var currentSeed = 9043158;
+var currentSeed = worldParams.get('seed') ? (parseInt(worldParams.get('seed'),10) || 9043158) : (worldParams.get('new') === '1' ? Math.floor(Math.random()*9999999) : 9043158);
 var worldParams = new URLSearchParams(location.search);
 var activeWorldId = worldParams.get('world') || ('world-' + Date.now());
 var activeWorldName = 'My World';
@@ -981,6 +981,78 @@ cv.addEventListener('touchmove',function(e){
    GENERATE  —  streams tiles one per frame after first render
 ===================================================== */
 var worldGroup = null;
+var activeGetBlock = null, activeChunkSize = CHUNK_SIZES[cfg.chunkIdx], activeSurface = null;
+var playMode = false, player = {x:0,y:10,z:0,vy:0,yaw:0,pitch:0,onGround:false};
+var pressedKeys = Object.create(null);
+function surfaceYAt(x,z){
+  if(!activeSurface) return cfg.waterLvl;
+  var ix=Math.max(0,Math.min(activeChunkSize-1,Math.floor(x)));
+  var iz=Math.max(0,Math.min(activeChunkSize-1,Math.floor(z)));
+  return activeSurface[ix+iz*activeChunkSize] || cfg.waterLvl;
+}
+function startPlayerAtWorldCentre(){
+  var centre=Math.floor(activeChunkSize/2), bestY=cfg.waterLvl;
+  for(var radius=0;radius<Math.floor(activeChunkSize/2);radius++){
+    for(var dz=-radius;dz<=radius;dz++) for(var dx=-radius;dx<=radius;dx++){
+      if(radius>0 && Math.abs(dx)!==radius && Math.abs(dz)!==radius) continue;
+      var x=centre+dx,z=centre+dz;
+      if(x<2||z<2||x>=activeChunkSize-2||z>=activeChunkSize-2) continue;
+      var y=surfaceYAt(x,z);
+      if(y>bestY){bestY=y;player.x=x+0.5;player.z=z+0.5;}
+    }
+    if(bestY>cfg.waterLvl) break;
+  }
+  if(bestY<=cfg.waterLvl){player.x=centre+0.5;player.z=centre+0.5;}
+  player.y=bestY+1.05; player.vy=0; player.onGround=true;
+}
+function enterPlayMode(){
+  if(!activeGetBlock){return;}
+  playMode=true;
+  $e('play-overlay').classList.add('active');
+  $e('play-button').textContent='EXIT PLAY';
+  player.yaw=orb.theta+Math.PI;
+  player.pitch=-0.12;
+  if(cv.requestPointerLock) cv.requestPointerLock();
+}
+function exitPlayMode(){
+  playMode=false;
+  $e('play-overlay').classList.remove('active');
+  $e('play-button').textContent='PLAY WORLD';
+  if(document.pointerLockElement===cv) document.exitPointerLock();
+}
+document.addEventListener('pointerlockchange',function(){
+  if(playMode && document.pointerLockElement!==cv) exitPlayMode();
+});
+document.addEventListener('mousemove',function(e){
+  if(!playMode || document.pointerLockElement!==cv) return;
+  player.yaw-=e.movementX*0.0022;
+  player.pitch=Math.max(-1.45,Math.min(1.45,player.pitch-e.movementY*0.0022));
+});
+document.addEventListener('keydown',function(e){
+  if(['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ShiftRight'].includes(e.code) && playMode) e.preventDefault();
+  pressedKeys[e.code]=true;
+  if(e.code==='Space' && playMode && player.onGround){player.vy=8.5;player.onGround=false;}
+});
+document.addEventListener('keyup',function(e){pressedKeys[e.code]=false;});
+function updatePlayer(dt){
+  if(!playMode) return;
+  var forward=(pressedKeys.KeyW?1:0)-(pressedKeys.KeyS?1:0);
+  var side=(pressedKeys.KeyD?1:0)-(pressedKeys.KeyA?1:0);
+  var len=Math.hypot(forward,side)||1; forward/=len; side/=len;
+  var speed=(pressedKeys.ShiftLeft||pressedKeys.ShiftRight)?8:5;
+  var dx=(-Math.sin(player.yaw)*forward+Math.cos(player.yaw)*side)*speed*dt;
+  var dz=(-Math.cos(player.yaw)*forward-Math.sin(player.yaw)*side)*speed*dt;
+  var nx=Math.max(1.2,Math.min(activeChunkSize-1.2,player.x+dx));
+  var nz=Math.max(1.2,Math.min(activeChunkSize-1.2,player.z+dz));
+  var floorY=surfaceYAt(nx,nz)+1.05;
+  if(floorY-player.y<1.25 || player.y<floorY) {player.x=nx;player.z=nz;}
+  player.vy-=22*dt; player.y+=player.vy*dt;
+  var ground=surfaceYAt(player.x,player.z)+1.05;
+  if(player.y<=ground){player.y=ground;player.vy=0;player.onGround=true;}
+  camera.position.set(player.x,player.y+0.55,player.z);
+  camera.rotation.order='YXZ';
+  camera.rotation.set(player.pitch,player.yaw,0);
+}
 var renderCancelToken = {id:0};
 
 function setProgress(p,msg){ $e('bar').style.width=p+'%'; if(msg) $e('load-status').textContent=msg; }
@@ -1006,6 +1078,9 @@ async function generate(seed, opts){
   var result = genWorld(seed);
   var colMap=result.colMap, typeNames=result.typeNames;
   var getBlock=makeLookup(colMap,typeNames,CHUNK);
+  activeGetBlock=getBlock; activeChunkSize=CHUNK; activeSurface=new Int16Array(CHUNK*CHUNK);
+  for(var si=0;si<colMap.length;si++){var scol=colMap[si],sy=0;for(var sj=0;sj<scol.length;sj+=2){if(typeNames[scol[sj+1]]!=='water')sy=scol[sj];}activeSurface[si]=sy;}
+  startPlayerAtWorldCentre();
 
   // Clear old world
   if(worldGroup){ scene.remove(worldGroup); worldGroup.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
@@ -1343,6 +1418,7 @@ $e('cb-water').checked=cfg.showWater; $e('cb-wireframe').checked=cfg.wireframe; 
 $e('world-name').value=activeWorldName;
 $e('s-seed').value=currentSeed;
 $e('btn-save-world').addEventListener('click',saveActiveWorld);
+$e('play-button').addEventListener('click',function(){if(playMode)exitPlayMode();else enterPlayMode();});
 $e('btn-back-worlds').addEventListener('click',function(){ location.href='../singleplayer.html'; });
 updateZoneVis();
 onResize(); // sets sky canvas size + draws sky
@@ -1359,11 +1435,14 @@ function animate(){
   var dt=Math.min(0.1,(now-lastCloudTime)/1000);
   lastCloudTime=now;
 
-  if(cfg.autoRotate&&!orb.ldown&&!orb.rdown&&!orb.touchActive) orb.theta+=0.04*dt;
-  camera.position.x=orb.target.x+orb.radius*Math.sin(orb.phi)*Math.sin(orb.theta);
-  camera.position.y=orb.target.y+orb.radius*Math.cos(orb.phi);
-  camera.position.z=orb.target.z+orb.radius*Math.sin(orb.phi)*Math.cos(orb.theta);
-  camera.lookAt(orb.target);
+  if(playMode){updatePlayer(dt);}
+  else {
+    if(cfg.autoRotate&&!orb.ldown&&!orb.rdown&&!orb.touchActive) orb.theta+=0.04*dt;
+    camera.position.x=orb.target.x+orb.radius*Math.sin(orb.phi)*Math.sin(orb.theta);
+    camera.position.y=orb.target.y+orb.radius*Math.cos(orb.phi);
+    camera.position.z=orb.target.z+orb.radius*Math.sin(orb.phi)*Math.cos(orb.theta);
+    camera.lookAt(orb.target);
+  }
 
   // Animate clouds — drift along +X, wrap within world
   if(cfg.cloudSpeed>0 && cloudGroup.children.length>0){
