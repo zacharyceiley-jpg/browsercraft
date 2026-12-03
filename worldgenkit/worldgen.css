@@ -181,3 +181,8 @@ input[type=number]:focus{border-color:var(--green);}
 .contributor-github{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;background:transparent;border:1px solid var(--border);color:var(--text-dim);font:9px var(--font);letter-spacing:1px;text-decoration:none;border-radius:2px;transition:border-color 0.15s,color 0.15s;}
 .contributor-github:hover{border-color:var(--green);color:var(--green);}
 .text-dim{color:var(--text-dim);}
+
+/* BrowserCraft world save controls */
+#sb-footer #world-name{width:100%;padding:7px 8px;background:#0a160a;border:1px solid var(--border);color:var(--text);font:11px var(--font);border-radius:2px;outline:none;}
+#sb-footer #world-name:focus{border-color:var(--green);}
+#world-save-status{font:9px var(--font);letter-spacing:1px;color:var(--green);text-align:center;min-height:12px;}
