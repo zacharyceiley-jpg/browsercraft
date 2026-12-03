@@ -24,6 +24,7 @@ var currentSeed = worldParams.get('seed') ? (parseInt(worldParams.get('seed'),10
 var worldParams = new URLSearchParams(location.search);
 var activeWorldId = worldParams.get('world') || ('world-' + Date.now());
 var activeWorldName = 'My World';
+var savedPlayerPosition = null;
 var savedWorldsKey = 'browsercraft.savedWorlds.v1';
 try {
   var existingWorlds = JSON.parse(localStorage.getItem(savedWorldsKey) || '[]');
@@ -32,6 +33,7 @@ try {
     activeWorldName = openingWorld.name || 'My World';
     if (openingWorld.cfg) Object.assign(cfg, openingWorld.cfg);
     if (Number.isFinite(Number(openingWorld.seed))) currentSeed = Number(openingWorld.seed);
+    if (openingWorld.player && Number.isFinite(openingWorld.player.x) && Number.isFinite(openingWorld.player.z)) savedPlayerPosition = openingWorld.player;
   }
 } catch (e) { console.warn('Could not load local BrowserCraft worlds.', e); }
 
@@ -41,7 +43,7 @@ function saveActiveWorld() {
   activeWorldName = cleanName.slice(0, 32);
   var worlds = [];
   try { worlds = JSON.parse(localStorage.getItem(savedWorldsKey) || '[]'); } catch (e) {}
-  var world = {id:activeWorldId, name:activeWorldName, seed:currentSeed, cfg:Object.assign({},cfg), updatedAt:Date.now()};
+  var world = {id:activeWorldId, name:activeWorldName, seed:currentSeed, cfg:Object.assign({},cfg), player:{x:player.x,y:player.y,z:player.z}, updatedAt:Date.now()};
   var index = worlds.findIndex(function(w){ return w.id === activeWorldId; });
   if (index >= 0) worlds[index] = world; else worlds.unshift(world);
   try {
@@ -1079,8 +1081,9 @@ async function generate(seed, opts){
   var colMap=result.colMap, typeNames=result.typeNames;
   var getBlock=makeLookup(colMap,typeNames,CHUNK);
   activeGetBlock=getBlock; activeChunkSize=CHUNK; activeSurface=new Int16Array(CHUNK*CHUNK);
-  for(var si=0;si<colMap.length;si++){var scol=colMap[si],sy=0;for(var sj=0;sj<scol.length;sj+=2){if(typeNames[scol[sj+1]]!=='water')sy=scol[sj];}activeSurface[si]=sy;}
+  for(var si=0;si<colMap.length;si++){var scol=colMap[si],sy=0;for(var sj=0;sj<scol.length;sj+=2){var blockName=typeNames[scol[sj+1]];if(blockName==='grass'||blockName==='sand'||blockName==='snow')sy=scol[sj];}activeSurface[si]=sy;}
   startPlayerAtWorldCentre();
+  if(savedPlayerPosition){player.x=Math.max(1.2,Math.min(CHUNK-1.2,savedPlayerPosition.x));player.z=Math.max(1.2,Math.min(CHUNK-1.2,savedPlayerPosition.z));player.y=Math.max(surfaceYAt(player.x,player.z)+1.05,savedPlayerPosition.y||0);player.vy=0;player.onGround=true;}
 
   // Clear old world
   if(worldGroup){ scene.remove(worldGroup); worldGroup.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
