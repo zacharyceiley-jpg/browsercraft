@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#18251b">
+  <title>BrowserCraft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/menu.css">
+</head>
+<body>
+  <main class="menu-screen" aria-label="BrowserCraft main menu">
+    <div class="shade" aria-hidden="true"></div>
+    <header class="brand">
+      <div class="brand-kicker">A BLOCK-BUILDING ADVENTURE</div>
+      <h1>BROWSER<span>CRAFT</span></h1>
+      <p class="edition">JAVASCRIPT EDITION</p>
+    </header>
+
+    <nav class="menu-buttons" aria-label="Main menu">
+      <button class="menu-button primary" id="singleplayer">Singleplayer</button>
+      <button class="menu-button" id="multiplayer">Multiplayer <span class="soon">COMING SOON</span></button>
+      <button class="menu-button" id="settings">Settings</button>
+      <button class="menu-button small-button" id="credits">Credits</button>
+    </nav>
+
+    <div class="menu-version">BROWSERCRAFT • EARLY DEVELOPMENT</div>
+    <div class="menu-tip">Tip: A whole world is waiting to be built.</div>
+  </main>
+
+  <section class="modal-backdrop" id="modal" aria-hidden="true">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="close-modal" aria-label="Close">×</button>
+      <h2 id="modal-title">Settings</h2>
+      <div id="modal-content"></div>
+    </div>
+  </section>
+
+  <script src="scripts/menu.js"></script>
+</body>
+</html>
