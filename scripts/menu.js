@@ -5,6 +5,37 @@
   const closeButton = document.getElementById("close-modal");
   const clickSound = new Audio("./minecraft_click.mp3");
   clickSound.preload = "auto";
+  // Menu music: starts after the first user interaction because browsers
+  // block audible autoplay. It loops only while this menu page is active.
+  const menuMusic = new Audio("./Aerie.ogg");
+  menuMusic.loop = true;
+  menuMusic.preload = "auto";
+  menuMusic.volume = 0.35;
+  let musicStarted = false;
+
+  function startMenuMusic() {
+    if (musicStarted) return;
+    menuMusic.play().then(() => {
+      musicStarted = true;
+    }).catch(() => {
+      // A later user interaction can retry if the browser blocks playback.
+    });
+  }
+
+  document.addEventListener("pointerdown", startMenuMusic, { once: true });
+  document.addEventListener("keydown", startMenuMusic, { once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      menuMusic.pause();
+    } else if (musicStarted) {
+      menuMusic.play().catch(() => {});
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    menuMusic.pause();
+    menuMusic.currentTime = 0;
+  });
+
 
   // Play the uploaded Minecraft click sound for menu and dialog buttons.
   document.addEventListener("click", event => {
