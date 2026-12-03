@@ -3,7 +3,7 @@
   const title = document.getElementById("modal-title");
   const content = document.getElementById("modal-content");
   const closeButton = document.getElementById("close-modal");
-  const clickSound = new Audio("../minecraft_click.mp3");
+  const clickSound = new Audio("./minecraft_click.mp3");
   clickSound.preload = "auto";
 
   // Play the uploaded Minecraft click sound for menu and dialog buttons.
