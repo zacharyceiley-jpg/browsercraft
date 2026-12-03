@@ -3,6 +3,17 @@
   const title = document.getElementById("modal-title");
   const content = document.getElementById("modal-content");
   const closeButton = document.getElementById("close-modal");
+  const clickSound = new Audio("../minecraft_click.mp3");
+  clickSound.preload = "auto";
+
+  // Play the uploaded Minecraft click sound for menu and dialog buttons.
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    const sound = clickSound.cloneNode();
+    sound.volume = 0.7;
+    sound.play().catch(() => {});
+  }, true);
 
   function openModal(heading, markup) {
     title.textContent = heading;
