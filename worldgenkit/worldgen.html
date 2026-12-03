@@ -24,7 +24,7 @@ This project is not affiliated with Mojang Studios or Microsoft.
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minecraft World Generator</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="worldgen.css">
 </head>
 <body>
 <canvas id="sky-canvas"></canvas>
@@ -238,6 +238,9 @@ This project is not affiliated with Mojang Studios or Microsoft.
 
   </div><!-- /sb-body -->
   <div id="sb-footer">
+    <input id="world-name" type="text" maxlength="32" value="My World" aria-label="World name" placeholder="World name">
+    <button class="btn" id="btn-back-worlds">&#x2190;&nbsp; BACK TO WORLDS</button>
+    <button class="btn primary" id="btn-save-world">&#x1F4BE;&nbsp; SAVE WORLD</button>
     <button class="btn primary" id="btn-apply">&#x25B6;&nbsp; GENERATE</button>
     <button class="btn" id="btn-rand">&#x21BA;&nbsp; RANDOMISE SEED</button>
     <button class="btn" id="btn-reset">&#x21C4;&nbsp; RESET DEFAULTS</button>
@@ -289,6 +292,7 @@ This project is not affiliated with Mojang Studios or Microsoft.
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="worldgen.js"></script>
 </body>
 </html>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
