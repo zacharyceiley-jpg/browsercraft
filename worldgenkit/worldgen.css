@@ -188,3 +188,11 @@ input[type=number]:focus{border-color:var(--green);}
 #world-save-status{font:9px var(--font);letter-spacing:1px;color:var(--green);text-align:center;min-height:12px;}
 
 #world-save-status{min-height:12px;text-align:center;color:var(--green);font:9px var(--font);letter-spacing:1px;}
+
+#play-button{position:fixed;z-index:30;top:14px;right:18px;padding:11px 16px;background:#315f2e;color:#fff;border:1px solid #a2d48b;border-radius:4px;font:700 11px var(--font);letter-spacing:1px;cursor:pointer;box-shadow:0 3px 12px #0008}
+#play-overlay{display:none;position:fixed;inset:0;z-index:25;pointer-events:none}
+#play-overlay.active{display:block}
+#play-overlay .crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:26px Arial;color:white;text-shadow:0 1px 4px #000}
+#play-overlay .play-help{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 13px;background:#101810c9;color:#fff;border:1px solid #ffffff33;border-radius:4px;font:11px var(--font);white-space:nowrap}
+body:has(#play-overlay.active) #sidebar,body:has(#play-overlay.active) #hud,body:has(#play-overlay.active) #corner-buttons,body:has(#play-overlay.active) #sb-toggle{opacity:0;pointer-events:none}
+#cv{cursor:crosshair}
