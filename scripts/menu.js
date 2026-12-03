@@ -60,8 +60,7 @@
   }
 
   document.getElementById("singleplayer").addEventListener("click", () => {
-    openModal("Singleplayer", '<p class="modal-copy">Your worlds will live here. The world creation screen and playable 3D game are the next development stage.</p><p class="modal-copy">The main menu is ready — the actual world is coming next.</p><button class="modal-action" id="world-ok">Back to menu</button>');
-    document.getElementById("world-ok").addEventListener("click", closeModal);
+    window.location.href = "singleplayer.html";
   });
 
   document.getElementById("multiplayer").addEventListener("click", () => {
