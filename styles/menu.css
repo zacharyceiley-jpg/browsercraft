@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+  --panel: rgba(17, 25, 19, .82);
+  --edge: rgba(255,255,255,.26);
+  --text: #fff;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; }
+body { overflow: hidden; background: #18251b; color: var(--text); font-family: Inter, system-ui, sans-serif; }
+button { font: inherit; }
+.menu-screen {
+  position: relative; isolation: isolate; display: flex; min-height: 100svh; width: 100%;
+  flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+  background: #263b2b url("../menuback.png") center center / cover no-repeat;
+}
+.shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.48) 45%,rgba(0,0,0,.67)); }
+.brand { text-align: center; margin: 0 20px 34px; text-shadow: 0 4px 0 rgba(0,0,0,.55), 0 8px 24px rgba(0,0,0,.55); }
+.brand-kicker { font-size: 10px; font-weight: 800; letter-spacing: .28em; margin-bottom: 16px; color: #e3f3d8; }
+.brand h1 { margin: 0; font-family: "Press Start 2P", monospace; font-size: clamp(27px, 5.3vw, 58px); line-height: 1.45; letter-spacing: -.07em; color: #fff; -webkit-text-stroke: 1px rgba(0,0,0,.45); }
+.brand h1 span { color: #b9ec79; }
+.edition { margin: 10px 0 0; font-size: 10px; font-weight: 800; letter-spacing: .42em; color: #e8f6dc; }
+.menu-buttons { display: flex; width: min(360px, calc(100vw - 42px)); flex-direction: column; gap: 10px; }
+.menu-button {
+  position: relative; min-height: 48px; padding: 0 20px; border: 1px solid var(--edge); border-radius: 5px;
+  background: linear-gradient(180deg,rgba(65,78,67,.94),rgba(35,45,37,.96)); color: #fff;
+  font-size: 15px; font-weight: 800; letter-spacing: .02em; text-shadow: 0 2px 2px #000;
+  box-shadow: 0 4px 0 rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.12);
+  cursor: pointer; transition: transform .13s ease, filter .13s ease, border-color .13s ease;
+}
+.menu-button:hover { filter: brightness(1.2); border-color: rgba(255,255,255,.72); transform: translateY(-2px); }
+.menu-button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.1); }
+.menu-button.primary { min-height: 54px; background: linear-gradient(180deg,#78a94e,#466f32); border-color: #c5e9a1; font-size: 17px; }
+.menu-button.small-button { min-height: 42px; width: 76%; align-self: center; background: rgba(27,35,29,.88); }
+.soon { margin-left: 8px; color: #d3e6c5; font-size: 8px; letter-spacing: .08em; }
+.menu-version, .menu-tip { position: absolute; bottom: 17px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: rgba(255,255,255,.78); text-shadow: 0 2px 4px #000; }
+.menu-version { left: 20px; }
+.menu-tip { right: 20px; letter-spacing: .02em; font-weight: 500; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 5; display: none; place-items: center; padding: 20px; background: rgba(0,0,0,.68); backdrop-filter: blur(7px); }
+.modal-backdrop.open { display: grid; }
+.modal-panel { position: relative; width: min(460px,100%); padding: 30px; border: 1px solid rgba(255,255,255,.24); border-radius: 8px; background: linear-gradient(145deg,rgba(42,57,44,.98),rgba(19,28,21,.98)); box-shadow: 0 24px 80px rgba(0,0,0,.55); }
+.modal-panel h2 { margin: 0 0 22px; font-family: "Press Start 2P", monospace; font-size: 17px; line-height: 1.7; color: #d4f0b9; }
+.modal-close { position: absolute; top: 12px; right: 14px; border: 0; background: none; color: #fff; font-size: 28px; cursor: pointer; }
+.modal-copy { color: #e1e9df; line-height: 1.65; font-size: 14px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; }
+.setting-row button, .modal-action { border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 9px 13px; background: #587e3e; color: white; font-weight: 700; cursor: pointer; }
+@media (max-width: 600px) {
+  .brand { margin-bottom: 26px; }
+  .brand-kicker { font-size: 8px; }
+  .menu-version { bottom: 42px; left: 0; right: 0; text-align: center; }
+  .menu-tip { left: 10px; right: 10px; bottom: 17px; text-align: center; }
+  .modal-panel { padding: 25px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
